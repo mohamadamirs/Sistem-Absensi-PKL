@@ -74,6 +74,13 @@
                             <p>Ruangan</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.settings.index') }}"
+                            class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-cogs"></i>
+                            <p>Pengaturan</p>
+                        </a>
+                    </li>
                     <li class="nav-header">AKUN</li>
                     <li class="nav-item">
                         <a href="{{ route('profile.show') }}"
@@ -129,6 +136,13 @@
                             class="nav-link {{ request()->routeIs('peserta.izin-cuti.*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-file-alt"></i>
                             <p>Izin / Cuti</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('peserta.messages.index') }}"
+                            class="nav-link {{ request()->routeIs('peserta.messages.*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-envelope"></i>
+                            <p>Pesan</p>
                         </a>
                     </li>
                     <li class="nav-header">AKUN</li>

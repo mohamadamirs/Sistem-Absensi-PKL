@@ -67,4 +67,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(Berita::class, 'user_id');
     }
+    // Relasi polymorphic untuk pesan yang dikirim oleh User
+    public function messagesSent()
+    {
+        return $this->morphMany(Message::class, 'sender');
+    }
+
+    // Relasi polymorphic untuk pesan yang diterima oleh User
+    public function messagesReceived()
+    {
+        return $this->morphMany(Message::class, 'receiver');
+    }
 }

@@ -20,6 +20,7 @@
     <!-- Theme style -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     @stack('css')
     <style>
         body {
@@ -36,6 +37,15 @@
                - Gambar akan diskalakan untuk menutupi area, dan sisanya akan dipotong. */
             object-fit: cover !important;
             border-radius: 50%;
+        }
+    </style>
+    <style>
+        .form-control-xl {
+            height: calc(2.25rem + 10px); /* Lebih besar dari form-control-lg */
+            padding: 0.5rem 1rem;
+            font-size: 1.25rem;
+            line-height: 1.5;
+            border-radius: 0.3rem;
         }
     </style>
 </head>
@@ -104,6 +114,7 @@
         @endif
     </script>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     @stack('scripts')
 
 </body>

@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
-use Illuminate\Support\Facades\URL; // <-- Tambahkan ini
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Auth; // <-- Tambahkan ini
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -150,7 +151,7 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-        if ($user->id == auth()->id()) {
+        if ($user->id == Auth::id()) {
             return redirect()->route('admin.users.index')->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
         $user->delete();
@@ -207,6 +208,43 @@ class UserController extends Controller
         $writer = new Writer($renderer);
         $qrCode = $writer->writeString($signedUrl);
         // -----------------------------------------------------------------
+
+        // Kembalikan sebagai respons gambar SVG
+        return response($qrCode)->header('Content-Type', 'image/svg+xml');
+    }
+
+    /**
+     * Menghasilkan gambar QR code untuk absensi banyak peserta.
+     */
+    public function generateMassQrCode(Request $request)
+    {
+        $request->validate([
+            'peserta_ids' => 'required|string',
+        ]);
+
+        $pesertaIds = explode(',', $request->peserta_ids);
+
+        // Pastikan semua ID peserta valid dan merupakan peran 'peserta'
+        $validPeserta = Peserta::whereIn('id', $pesertaIds)->get();
+
+        if ($validPeserta->count() !== count($pesertaIds)) {
+            abort(404, 'Beberapa peserta tidak ditemukan atau tidak valid.');
+        }
+
+        // URL yang aman dan berbatas waktu untuk absensi massal
+        $signedUrl = URL::temporarySignedRoute(
+            'absensi.scan.mass', // Rute baru untuk absensi massal
+            now()->addMinutes(1), // QR code berlaku selama 1 menit
+            ['peserta_ids' => implode(',', $pesertaIds)]
+        );
+
+        // Logika untuk membuat QR code dengan Bacon/Bacon-QR-Code
+        $renderer = new ImageRenderer(
+            new RendererStyle(250), // Ukuran QR Code dalam piksel
+            new SvgImageBackEnd()
+        );
+        $writer = new Writer($renderer);
+        $qrCode = $writer->writeString($signedUrl);
 
         // Kembalikan sebagai respons gambar SVG
         return response($qrCode)->header('Content-Type', 'image/svg+xml');

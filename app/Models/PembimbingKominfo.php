@@ -24,4 +24,15 @@ class PembimbingKominfo extends Model
     {
         return $this->hasMany(Peserta::class, 'pembimbing_kominfo_id');
     }
+    // Relasi polymorphic untuk pesan yang dikirim oleh Pembimbing Kominfo
+    public function messagesSent()
+    {
+        return $this->morphMany(Message::class, 'sender');
+    }
+
+    // Relasi polymorphic untuk pesan yang diterima oleh Pembimbing Kominfo
+    public function messagesReceived()
+    {
+        return $this->morphMany(Message::class, 'receiver');
+    }
 }

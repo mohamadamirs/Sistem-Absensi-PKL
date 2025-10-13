@@ -64,4 +64,15 @@ class Peserta extends Model
     {
         return $this->hasMany(Berita::class, 'peserta_id');
     }
+    // Relasi polymorphic untuk pesan yang dikirim oleh Peserta
+    public function messagesSent()
+    {
+        return $this->morphMany(Message::class, 'sender');
+    }
+
+    // Relasi polymorphic untuk pesan yang diterima oleh Peserta
+    public function messagesReceived()
+    {
+        return $this->morphMany(Message::class, 'receiver');
+    }
 }

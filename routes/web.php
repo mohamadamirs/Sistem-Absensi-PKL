@@ -29,13 +29,15 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\RuanganController as AdminRuanganController;
 use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Admin\SuratMasukController as AdminSuratMasukController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 
 // Peserta Resource Controllers
 use App\Http\Controllers\Peserta\LengkapiDataController;
 use App\Http\Controllers\Peserta\KegiatanController as PesertaKegiatanController;
 use App\Http\Controllers\Peserta\AbsensiController as PesertaAbsensiController;
 use App\Http\Controllers\Peserta\IzinCutiController as PesertaIzinCutiController;
-use App\Http\Controllers\Peserta\BeritaController as PesertaBeritaController; // <-- Tambahkan ini di atas
+use App\Http\Controllers\Peserta\BeritaController as PesertaBeritaController;
+use App\Http\Controllers\Peserta\MessageController as PesertaMessageController; // Import MessageController peserta
 
 
 /*
@@ -92,6 +94,7 @@ Route::get('/dashboard', function () {
 
 
 Route::get('/absensi/scan/{peserta}', [AbsensiScanController::class, 'recordAttendance'])->name('absensi.scan');
+Route::get('/absensi/scan/mass/{peserta_ids}', [AbsensiScanController::class, 'recordMassAttendance'])->name('absensi.scan.mass'); // Rute baru untuk absensi massal
 
 //==========================================================================
 // RUTE KHUSUS ADMIN
@@ -102,9 +105,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // routes/web.php (di dalam grup admin)
     Route::get('users/{user}/qr-code', [AdminUserController::class, 'generateQrCode'])->name('users.qr');
+    Route::get('users/mass-qr', [AdminUserController::class, 'generateMassQrCode'])->name('users.massQr'); // Rute baru untuk QR code massal
 
     // CRUD untuk manajemen pengguna (akun login)
-    Route::resource('users', AdminUserController::class);
+    Route::resource('users', AdminUserController::class)->except(['edit', 'update']); // Kecualikan edit dan update
+    Route::get('users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit'); // Tambahkan kembali rute edit secara eksplisit
+    Route::put('users/{user}', [AdminUserController::class, 'update'])->name('users.update'); // Tambahkan kembali rute update secara eksplisit
+
     Route::get('users/{user}/assign-pembimbing', [AdminUserController::class, 'showAssignForm'])->name('users.assign.form');
     Route::patch('users/{user}/assign-pembimbing', [AdminUserController::class, 'assignPembimbing'])->name('users.assign.update');
     // CRUD untuk manajemen data master ruangan/bidang
@@ -119,6 +126,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('surat-masuk', [AdminSuratMasukController::class, 'index'])->name('surat-masuk.index');
     Route::patch('surat-masuk/{suratMasuk}/update-status', [AdminSuratMasukController::class, 'updateStatus'])->name('surat-masuk.updateStatus');
     Route::delete('surat-masuk/{suratMasuk}', [AdminSuratMasukController::class, 'destroy'])->name('surat-masuk.destroy');
+
+    // Rute untuk pengaturan
+    Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
+    Route::get('settings/absensi', [AdminSettingController::class, 'editAbsensi'])->name('settings.absensi.edit');
+    Route::post('settings/absensi', [AdminSettingController::class, 'updateAbsensi'])->name('settings.absensi.update');
+    Route::get('settings/izin-cuti', [AdminSettingController::class, 'editIzinCuti'])->name('settings.izin-cuti.edit');
+    Route::post('settings/izin-cuti', [AdminSettingController::class, 'updateIzinCuti'])->name('settings.izin-cuti.update');
 });
 
 
@@ -140,6 +154,11 @@ Route::middleware(['auth', 'role:peserta'])->prefix('peserta')->name('peserta.')
         Route::resource('izin-cuti', PesertaIzinCutiController::class)->only(['index', 'create', 'store', 'show']);
         Route::get('absensi/scan', [PesertaAbsensiController::class, 'showScanner'])->name('absensi.scan.show');
     Route::resource('berita', PesertaBeritaController::class)->only(['create', 'store']);
+
+        // Rute untuk fitur pesan peserta
+        Route::get('messages', [PesertaMessageController::class, 'index'])->name('messages.index');
+        Route::get('messages/{pembimbingId}/{pembimbingType}', [PesertaMessageController::class, 'showConversation'])->name('messages.conversation');
+        Route::post('messages/{pembimbingId}/{pembimbingType}', [PesertaMessageController::class, 'sendMessage'])->name('messages.send');
     });
 });
 
@@ -153,8 +172,14 @@ Route::middleware(['auth', 'role:pembimbing_instansi'])->prefix('pembimbing-inst
 
     // --- AKTIFKAN DAN PERBAIKI ROUTE INI ---
     Route::get('peserta', [PembimbingInstansiPesertaController::class, 'index'])->name('peserta.index');
+    // Route untuk menghasilkan QR code absensi peserta
+    Route::get('peserta/{peserta}/generate-qr', [PembimbingInstansiPesertaController::class, 'generateQrCode'])->name('peserta.generateQrCode');
     // Gunakan {peserta} agar Route-Model Binding berfungsi
     Route::get('peserta/{peserta}', [PembimbingInstansiDashboardController::class, 'showPeserta'])->name('peserta.show');
+
+    // Rute untuk fitur pesan pembimbing instansi
+    Route::get('peserta/{peserta}/messages', [PembimbingInstansiPesertaController::class, 'showMessages'])->name('peserta.messages');
+    Route::post('peserta/{peserta}/messages', [PembimbingInstansiPesertaController::class, 'sendMessage'])->name('peserta.sendMessage');
 });
 
 
@@ -168,6 +193,13 @@ Route::middleware(['auth', 'role:pembimbing_kominfo'])->prefix('pembimbing-lapan
     // Route untuk halaman daftar peserta (tabel)
     Route::get('peserta', [PembimbingLapanganPesertaController::class, 'index'])->name('peserta.index');
 
+    // Route untuk menghasilkan QR code absensi peserta
+    Route::get('peserta/{peserta}/generate-qr', [PembimbingLapanganPesertaController::class, 'generateQrCode'])->name('peserta.generateQrCode');
+
     // Route untuk halaman detail satu peserta
     Route::get('peserta/{peserta}', [PembimbingLapanganDashboardController::class, 'showPeserta'])->name('peserta.show');
+
+    // Rute untuk fitur pesan pembimbing lapangan
+    Route::get('peserta/{peserta}/messages', [PembimbingLapanganPesertaController::class, 'showMessages'])->name('peserta.messages');
+    Route::post('peserta/{peserta}/messages', [PembimbingLapanganPesertaController::class, 'sendMessage'])->name('peserta.sendMessage');
 });

@@ -43,6 +43,7 @@ class LengkapiDataController extends Controller
             'mulai_magang' => 'required|date',
             'selesai_magang' => 'required|date|after_or_equal:mulai_magang',
             'file_surat' => 'required|file|mimes:pdf|max:2048', // Hanya PDF, maks 2MB
+            'agree_terms' => 'required|accepted', // Tambahkan validasi untuk checkbox
         ]);
 
         DB::transaction(function () use ($request, $peserta) {

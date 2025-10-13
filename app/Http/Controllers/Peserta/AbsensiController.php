@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Peserta;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\Setting; // Import model Setting
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon; // <-- Penting: Import Carbon untuk manipulasi waktu
@@ -17,10 +18,13 @@ class AbsensiController extends Controller
     {
         $pesertaId = Auth::user()->peserta->id;
 
-        // --- PENGATURAN JENDELA WAKTU ABSENSI ---
-        $jamMulaiAbsen = Carbon::parse('07:00');
-        $jamSelesaiAbsen = Carbon::parse('10:00');
-        // -----------------------------------------
+        // --- PENGATURAN JENDELA WAKTU ABSENSI DARI DATABASE ---
+        $absensiStartTime = Setting::where('key', 'absensi_start_time')->value('value');
+        $absensiEndTime = Setting::where('key', 'absensi_end_time')->value('value');
+
+        $jamMulaiAbsen = $absensiStartTime ? Carbon::parse($absensiStartTime) : Carbon::parse('07:00');
+        $jamSelesaiAbsen = $absensiEndTime ? Carbon::parse($absensiEndTime) : Carbon::parse('10:00');
+        // ------------------------------------------------------
 
         // 1. Cek apakah peserta sudah absen HARI INI
         $sudahAbsenHariIni = Absensi::where('peserta_id', $pesertaId)
@@ -52,10 +56,13 @@ class AbsensiController extends Controller
     {
         $pesertaId = Auth::user()->peserta->id;
 
-        // --- PENGATURAN JENDELA WAKTU ABSENSI ---
-        $jamMulaiAbsen = Carbon::parse('07:00');
-        $jamSelesaiAbsen = Carbon::parse('10:00');
-        // -----------------------------------------
+        // --- PENGATURAN JENDELA WAKTU ABSENSI DARI DATABASE ---
+        $absensiStartTime = Setting::where('key', 'absensi_start_time')->value('value');
+        $absensiEndTime = Setting::where('key', 'absensi_end_time')->value('value');
+
+        $jamMulaiAbsen = $absensiStartTime ? Carbon::parse($absensiStartTime) : Carbon::parse('07:00');
+        $jamSelesaiAbsen = $absensiEndTime ? Carbon::parse($absensiEndTime) : Carbon::parse('10:00');
+        // ------------------------------------------------------
 
         // Validasi #1: Cek apakah di luar jendela waktu
         if (!now()->between($jamMulaiAbsen, $jamSelesaiAbsen)) {

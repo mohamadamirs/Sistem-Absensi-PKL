@@ -24,4 +24,15 @@ class PembimbingInstansi extends Model
     {
         return $this->hasMany(Peserta::class, 'pembimbing_instansi_id');
     }
+    // Relasi polymorphic untuk pesan yang dikirim oleh Pembimbing Instansi
+    public function messagesSent()
+    {
+        return $this->morphMany(Message::class, 'sender');
+    }
+
+    // Relasi polymorphic untuk pesan yang diterima oleh Pembimbing Instansi
+    public function messagesReceived()
+    {
+        return $this->morphMany(Message::class, 'receiver');
+    }
 }

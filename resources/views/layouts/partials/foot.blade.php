@@ -6,3 +6,7 @@
     <!-- Default to the left -->
     <strong>Copyright © {{ date('Y') }} <a href="#">Bachtiar rama</a>.</strong> All rights reserved.
 </footer>
+{{-- 
+ {{-- --}} 
+ {{--  --}}
+ 
