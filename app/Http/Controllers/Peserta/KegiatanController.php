@@ -58,6 +58,18 @@ class KegiatanController extends Controller
     }
 
     /**
+     * Menampilkan detail satu kegiatan milik peserta yang sedang login.
+     */
+    public function show(Kegiatan $kegiatan)
+    {
+        if ($kegiatan->peserta_id !== Auth::user()->peserta->id) {
+            abort(403, 'AKSES DITOLAK');
+        }
+
+        return view('peserta.kegiatan.show', compact('kegiatan'));
+    }
+
+    /**
      * Menampilkan form untuk mengedit kegiatan.
      */
     public function edit(Kegiatan $kegiatan)

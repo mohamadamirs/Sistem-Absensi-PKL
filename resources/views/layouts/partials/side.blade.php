@@ -11,7 +11,7 @@
                 $fotoUrl = asset('storage/peserta/fotos/' . $profile->gambar);
             }
         } elseif (in_array($user->role, ['pembimbing_instansi', 'pembimbing_kominfo'])) {
-            $profile = $user->pembimbingInstansi ?? $user->pembimbingLapangan;
+            $profile = $user->pembimbingInstansi ?? $user->pembimbingKominfo;
             // Menggunakan kolom 'foto' dan path yang benar untuk pembimbing
             if ($profile && $profile->foto) {
                 $fotoUrl = asset('storage/avatars/' . $profile->foto);

@@ -18,4 +18,14 @@ class DashboardController extends Controller
         
         return view('peserta.dashboard', compact('peserta'));
     }
+
+    /**
+     * Menampilkan halaman informasi ketika peserta masih menunggu penempatan pembimbing.
+     */
+    public function showWaitingPage()
+    {
+        $peserta = Auth::user()->peserta;
+
+        return view('peserta.menunggu-pembimbing', compact('peserta'));
+    }
 }
